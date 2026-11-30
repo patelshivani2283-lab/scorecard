@@ -90,7 +90,7 @@ var reGroupNames = reLicenseFile.SubexpNames()
 //     license information.
 var reLicenseFileExts = regexp.MustCompile(
 	`(?i)` +
-		`(` +
+		`^(` +
 		`\.adoc|` +
 		`\.asc|` +
 		`\.doc(x)?|` +
@@ -101,7 +101,7 @@ var reLicenseFileExts = regexp.MustCompile(
 		`\.rst|` +
 		`\.txt|` +
 		`\.xml` +
-		`)`,
+		`)$`,
 )
 
 // License retrieves the raw data for the License check.

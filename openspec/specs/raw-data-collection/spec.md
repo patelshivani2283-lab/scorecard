@@ -444,6 +444,12 @@ identifier SHALL be recorded as `NOASSERTION` named `Other`.
 - **WHEN** the License raw data is collected
 - **THEN** the license is recorded as `LPPL-1.3c` and marked approved
 
+#### Scenario: Non-matching extension containing allowed prefix
+
+- **GIVEN** a local repository with a top-level `LICENSE.dock` file
+- **WHEN** the License raw data is collected
+- **THEN** no license files are recorded
+
 #### Scenario: Nested file is not a license
 
 - **GIVEN** a repository with only `.github/workflows/license-check.yml`

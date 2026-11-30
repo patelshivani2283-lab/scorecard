@@ -644,6 +644,38 @@ func TestLicenseFileCheck(t *testing.T) {
 				"",
 			},
 		},
+		{
+			name:       "LICENSE.dock",
+			filename:   "LICENSE.dock",
+			shouldFail: true,
+			extensions: []string{
+				"",
+			},
+		},
+		{
+			name:       "LICENSE.mdf",
+			filename:   "LICENSE.mdf",
+			shouldFail: true,
+			extensions: []string{
+				"",
+			},
+		},
+		{
+			name:       "LICENSE.htmls",
+			filename:   "LICENSE.htmls",
+			shouldFail: true,
+			extensions: []string{
+				"",
+			},
+		},
+		{
+			name:       "LICENSE.txtfoo",
+			filename:   "LICENSE.txtfoo",
+			shouldFail: true,
+			extensions: []string{
+				"",
+			},
+		},
 	}
 
 	for _, tt := range tests {
