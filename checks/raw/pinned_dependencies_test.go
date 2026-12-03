@@ -1972,6 +1972,11 @@ func TestGitHubWorkflowRunDownload(t *testing.T) {
 			processingErrors: 1, // job with unknown OS has a skipped step
 			unpinned:         1, // only found in 1 in job with known OS
 		},
+		{
+			name:     "workflow curl with runner group without labels",
+			filename: "./testdata/.github/workflows/github-workflow-curl-runner-group.yaml",
+			unpinned: 1,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

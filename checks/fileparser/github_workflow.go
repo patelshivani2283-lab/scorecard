@@ -225,6 +225,9 @@ func JobAlwaysRunsOnWindows(job *ghworkflow.Job) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	if len(jobOSes) == 0 {
+		return false, nil
+	}
 	for _, os := range jobOSes {
 		if !strings.HasPrefix(strings.ToLower(os), windows) {
 			return false, nil

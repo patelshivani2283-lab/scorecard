@@ -117,6 +117,16 @@ func TestGitHubWorkflowShell(t *testing.T) {
 			filename:       "../testdata/.github/workflows/github-workflow-shells-windows-bash.yaml",
 			expectedShells: []string{"bash", "bash"},
 		},
+		{
+			name:           "runner group without labels defaults to bash",
+			filename:       "../testdata/.github/workflows/github-workflow-shells-runner-group.yaml",
+			expectedShells: []string{"bash"},
+		},
+		{
+			name:           "runner group with windows label defaults to pwsh",
+			filename:       "../testdata/.github/workflows/github-workflow-shells-runner-group-windows.yaml",
+			expectedShells: []string{"pwsh"},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -145,6 +155,93 @@ func TestGitHubWorkflowShell(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestJobAlwaysRunsOnWindows(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		job  *ghworkflow.Job
+		want bool
+	}{
+		{
+			name: "nil job",
+			job:  nil,
+			want: false,
+		},
+		{
+			name: "missing runs-on",
+			job:  &ghworkflow.Job{},
+			want: false,
+		},
+		{
+			name: "empty runner labels (e.g. runner group without labels)",
+			job: &ghworkflow.Job{
+				RunsOn: &ghworkflow.Runner{},
+			},
+			want: false,
+		},
+		{
+			name: "windows label only",
+			job: &ghworkflow.Job{
+				RunsOn: &ghworkflow.Runner{
+					Labels: []*ghworkflow.String{{Value: "windows-latest"}},
+				},
+			},
+			want: true,
+		},
+		{
+			name: "ubuntu label only",
+			job: &ghworkflow.Job{
+				RunsOn: &ghworkflow.Runner{
+					Labels: []*ghworkflow.String{{Value: "ubuntu-latest"}},
+				},
+			},
+			want: false,
+		},
+		{
+			name: "mixed windows and ubuntu labels",
+			job: &ghworkflow.Job{
+				RunsOn: &ghworkflow.Runner{
+					Labels: []*ghworkflow.String{
+						{Value: "windows-latest"},
+						{Value: "ubuntu-latest"},
+					},
+				},
+			},
+			want: false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			got, err := JobAlwaysRunsOnWindows(tt.job)
+			if err != nil {
+				t.Fatalf("JobAlwaysRunsOnWindows() unexpected error: %v", err)
+			}
+			if got != tt.want {
+				t.Errorf("JobAlwaysRunsOnWindows() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+
+	t.Run("unresolved matrix.os returns error", func(t *testing.T) {
+		t.Parallel()
+		job := &ghworkflow.Job{
+			RunsOn: &ghworkflow.Runner{
+				LabelsExpr: &ghworkflow.String{Value: "${{ matrix.os }}"},
+			},
+		}
+		got, err := JobAlwaysRunsOnWindows(job)
+		if err == nil {
+			t.Fatalf("JobAlwaysRunsOnWindows() expected error, got nil")
+		}
+		if got {
+			t.Errorf("JobAlwaysRunsOnWindows() = true, want false on error")
+		}
+	})
 }
 
 func TestIsWorkflowFile(t *testing.T) {
